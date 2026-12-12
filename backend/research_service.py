@@ -311,3 +311,47 @@ def search_submitted_quotes(actor, warranty_more_than, warranty_less_than, rfq_i
                for row in found if _warranty_matches(row["commercial"].get("warranty"), warranty_more_than, warranty_less_than)]
     return {"sourceType": "current submitted quotations", "totalMatches": len(matched), "quotations": matched[:limit],
             "truncated": len(matched) > limit, "note": "Only submitted quotations; draft uploads and historical exports are separate."}
+
+
+def compare_submitted_tax(actor, rfq_id=None, conn=None):
+    """Compare quoted tax rates only on the same required line of one visible RFQ."""
+    _allowed(actor)
+    quoted = rows("""SELECT r.id rfq_id, q.id quote_id, c.name vendor_name,
+        q.commercial->>'currency' currency, l.line, l.tax_rate::text tax_rate
+        FROM quote q JOIN rfq r ON r.id=q.rfq JOIN company c ON c.id=q.company
+        JOIN quote_line l ON l.quote=q.id
+        WHERE r.org=%s AND r.demo AND (r.state IN ('closed','awarded','cancelled')
+          OR (r.state='open' AND %s='buyer'))
+          AND (%s::text IS NULL OR r.id=%s)
+        ORDER BY r.id,q.id,l.line""", (actor["org"], actor["role"], rfq_id, rfq_id), conn)
+    rfq_ids = sorted({row["rfq_id"] for row in quoted})
+    required = rows("""SELECT r.id rfq_id, l.line FROM rfq r
+        JOIN rfq_line l ON l.rfq=r.id AND l.version=r.version
+        WHERE r.org=%s AND r.id=ANY(%s)""", (actor["org"], rfq_ids), conn) if rfq_ids else []
+    required_by_rfq = {}
+    for row in required:
+        required_by_rfq.setdefault(row["rfq_id"], set()).add(row["line"])
+    by_quote = {}
+    for row in quoted:
+        key = (row["rfq_id"], row["quote_id"])
+        entry = by_quote.setdefault(key, {"rfqId": row["rfq_id"], "quoteId": row["quote_id"],
+            "vendorName": row["vendor_name"], "currency": row["currency"], "lines": {}})
+        entry["lines"][row["line"]] = Decimal(row["tax_rate"])
+    eligible = [item for item in by_quote.values() if required_by_rfq.get(item["rfqId"])
+                and set(item["lines"]) == required_by_rfq[item["rfqId"]]]
+    findings = []
+    for item in eligible:
+        for line, rate in item["lines"].items():
+            peers = [other for other in eligible if other["rfqId"] == item["rfqId"]
+                     and other["quoteId"] != item["quoteId"] and other["currency"] == item["currency"]]
+            if not peers:
+                continue
+            lowest = min(other["lines"][line] for other in peers)
+            if rate > lowest:
+                findings.append({"rfqId": item["rfqId"], "quoteId": item["quoteId"],
+                    "vendorName": item["vendorName"], "line": line, "taxRate": str(rate),
+                    "lowestPeerRate": str(lowest), "differencePoints": str(rate - lowest),
+                    "peerQuotes": [other["quoteId"] for other in peers if other["lines"][line] == lowest]})
+    findings.sort(key=lambda item: (-Decimal(item["differencePoints"]), item["rfqId"], item["quoteId"], item["line"]))
+    return {"sourceType": "current submitted quotations", "comparedQuotes": len(eligible),
+        "findings": findings, "note": "Quoted tax rate differences are percentage points, not proof that a rate is legally incorrect. Check applicable tax treatment and tax-inclusive landed cost."}

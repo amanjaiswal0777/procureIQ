@@ -23,6 +23,13 @@ class AgentTests(unittest.IsolatedAsyncioTestCase):
         self.assertEqual(result["mode"], "MCP verified quotation search")
         lookup.assert_awaited_once()
 
+    async def test_subjective_tax_question_uses_quotation_comparison(self):
+        message = "who is worst vendor in terms of tax"
+        with patch("backend.agent.tax_comparison_answer", return_value={"answer": "Vendor A quotes 18%", "citations": [], "mode": "MCP verified tax comparison"}) as lookup:
+            result = await chat({"role": "buyer"}, message)
+        self.assertIn("Vendor A", result["answer"])
+        lookup.assert_awaited_once()
+
     async def test_historical_suggestion_uses_matching_vendor_and_source(self):
         class FakeHistoricalModel:
             def with_structured_output(self, schema):

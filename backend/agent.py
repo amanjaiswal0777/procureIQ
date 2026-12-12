@@ -259,7 +259,38 @@ async def historical_evaluation_answer(actor, rfq_id):
     return dict(answer="\n\n".join(parts), citations=[], mode="MCP verified sourcing evaluation")
 
 
+def _tax_comparison_question(message):
+    lowered = message.casefold()
+    return (bool(re.search(r"\b(tax|gst)\b", lowered))
+            and bool(re.search(r"\b(worst|highest|most|extra|higher|overcharg\w*|more)\b", lowered))
+            and bool(re.search(r"\b(vendor|supplier|bidder|quotation|quote)s?\b", lowered)))
+
+
+async def tax_comparison_answer(actor, message):
+    match = re.search(r"\bRFQ-[A-Z0-9-]+\b", message, re.IGNORECASE)
+    async with Client(create_research_server(actor)) as client:
+        result = (await client.call_tool("compare_submitted_tax", {"rfq_id": match.group().upper() if match else None})).data
+    findings = result["findings"]
+    if not findings:
+        answer = ("No vendor quotes a higher tax rate than a comparable submitted peer on the same RFQ line and currency. "
+                  if result["comparedQuotes"] else "I could not compare submitted tax rates because no complete quotation lines are available for a visible RFQ. ")
+        return dict(answer=answer + "A tax rate alone does not establish whether a vendor is overcharging; verify the applicable rate and tax-inclusive total.",
+                    citations=[], mode="MCP verified tax comparison")
+    highest = Decimal(findings[0]["differencePoints"])
+    leaders = [item for item in findings if Decimal(item["differencePoints"]) == highest]
+    lines = [f"- {item['vendorName']} ({item['quoteId']}) on {item['rfqId']}, line {item['line']}: {item['taxRate']}% tax versus "
+             f"{item['lowestPeerRate']}% in peer quote {', '.join(item['peerQuotes'])} ({item['differencePoints']} percentage points higher)."
+             for item in leaders]
+    introduction = ("The largest quoted tax-rate difference is:" if len(leaders) == 1 else
+                    "These quotations share the largest quoted tax-rate difference:")
+    answer = (introduction + "\n" + "\n".join(lines) +
+              "\nThis compares the same RFQ line and currency. A higher quoted rate does not by itself mean the tax is incorrect; verify the applicable rate and compare tax-inclusive landed cost before deciding.")
+    return dict(answer=answer, citations=[], mode="MCP verified tax comparison")
+
+
 async def chat(actor, message):
+    if _tax_comparison_question(message):
+        return await tax_comparison_answer(actor, message)
     if re.search(r"\b(vendors?|suppliers?)\b", message, re.IGNORECASE) and re.search(r"\bfurniture\b", message, re.IGNORECASE) and re.search(r"\b(list|which|who|show|find|deals?|sells?|supplies?)\b", message, re.IGNORECASE):
         async with Client(create_research_server(actor)) as client:
             found = (await client.call_tool("find_vendors_by_purchased_item", {"item": "furniture"})).data

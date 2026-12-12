@@ -93,6 +93,12 @@ def create_research_server(actor):
         with connection(True) as conn:
             return research.search_submitted_quotes(actor, warranty_more_than, warranty_less_than, rfq_id, vendor_name, limit, conn)
 
+    @server.tool(annotations=read_only)
+    def compare_submitted_tax(rfq_id: SourceId | None = None) -> dict:
+        """Find submitted vendors quoting a higher tax rate than peers on the same RFQ line and currency. This does not establish the legally applicable rate."""
+        with connection(True) as conn:
+            return research.compare_submitted_tax(actor, rfq_id, conn)
+
     return server
 
 
