@@ -56,4 +56,6 @@ Set the same `DATABASE_URL`, `MCP_DATABASE_URL`, `PROCUREIQ_DEMO`, `PROCUREIQ_MO
 - Keep the existing Postgres database URL if its data must remain. A new empty Render Postgres database gets migrations and demo accounts at startup when the password variables above are configured. Policy ingestion and historical data import still require the original source documents, which are not included in this repository.
 - Render Postgres supplies the database; no container tooling is needed for deployment.
 
+To import the private policy and synthetic historical source pack from a PC, keep `PROCUREIQ_SOURCE_DIR` pointed at the unpacked local folder. Save Render Postgres's **External Database URL** in the local, Git-ignored `.env` as `RENDER_DATABASE_URL`, then run `python scripts/import_to_render.py` from the repository root. This import updates historical and policy tables only; it does not copy local user accounts, RFQs, or submitted quotations. The Render web service itself does not need `PROCUREIQ_SOURCE_DIR`.
+
 After deployment, check `/health` for `database: ok` and `index: lexical ready`, then verify sign-in, the assistant, and a new RFQ analysis. A new run should leave `Queued` and show both the current quotation verdict and historical vendor suggestion.
