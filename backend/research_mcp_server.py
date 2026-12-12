@@ -99,6 +99,12 @@ def create_research_server(actor):
         with connection(True) as conn:
             return research.compare_submitted_tax(actor, rfq_id, conn)
 
+    @server.tool(annotations=read_only)
+    def highest_historical_tax() -> dict:
+        """Find the largest recorded tax amount and effective tax rate in historical quotation masters, with vendor and quotation IDs."""
+        with connection(True) as conn:
+            return research.highest_historical_tax(actor, conn)
+
     return server
 
 

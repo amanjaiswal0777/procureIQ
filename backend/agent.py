@@ -268,12 +268,35 @@ def _tax_comparison_question(message):
 
 async def tax_comparison_answer(actor, message):
     match = re.search(r"\bRFQ-[A-Z0-9-]+\b", message, re.IGNORECASE)
+    historical_only = "historical" in message.casefold() or "past" in message.casefold()
     async with Client(create_research_server(actor)) as client:
-        result = (await client.call_tool("compare_submitted_tax", {"rfq_id": match.group().upper() if match else None})).data
+        result = None if historical_only else (await client.call_tool("compare_submitted_tax", {"rfq_id": match.group().upper() if match else None})).data
+        historical = (await client.call_tool("highest_historical_tax", {})).data if historical_only or (not match and not result["comparedQuotes"]) else None
+    if historical is not None:
+        if not historical["quotationCount"]:
+            return dict(answer="No usable historical quotation tax amounts were found.", citations=[], mode="MCP verified tax comparison")
+        amount = historical["highestAmount"]
+        rate = historical["highestRate"]
+        answer = (f"No comparable current submitted quotations were available. In historical quotations, {amount['vendorName']} "
+                  f"({amount['vendorId']}) quoted the highest recorded tax amount: INR {amount['taxAmountInr']} "
+                  f"on {amount['quotationId']} for {amount['rfqId']}. "
+                  f"The highest effective historical tax rate was {rate['effectiveTaxRatePct']}% from "
+                  f"{rate['vendorName']} ({rate['vendorId']}) on {rate['quotationId']}. "
+                  "These are different measures and may refer to different RFQs. A larger tax amount can reflect a larger taxable base; "
+                  "these past terms do not establish a current charge or an incorrect rate.")
+        if historical_only:
+            answer = answer.replace("No comparable current submitted quotations were available. ", "")
+        return dict(answer=answer, citations=[], mode="MCP verified tax comparison")
     findings = result["findings"]
     if not findings:
-        answer = ("No vendor quotes a higher tax rate than a comparable submitted peer on the same RFQ line and currency. "
-                  if result["comparedQuotes"] else "I could not compare submitted tax rates because no complete quotation lines are available for a visible RFQ. ")
+        rates = result.get("rates", [])
+        if rates:
+            top = rates[0]
+            answer = (f"The highest submitted tax rate is {top['taxRate']}% from {top['vendorName']} "
+                      f"({top['quoteId']}) on {top['rfqId']}, line {top['line']}. "
+                      "No comparable submitted peer quoted a lower rate on that RFQ line. ")
+        else:
+            answer = "I could not compare submitted tax rates because no complete quotation lines are available for the requested RFQ. "
         return dict(answer=answer + "A tax rate alone does not establish whether a vendor is overcharging; verify the applicable rate and tax-inclusive total.",
                     citations=[], mode="MCP verified tax comparison")
     highest = Decimal(findings[0]["differencePoints"])

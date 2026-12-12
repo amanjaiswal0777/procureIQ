@@ -353,5 +353,40 @@ def compare_submitted_tax(actor, rfq_id=None, conn=None):
                     "lowestPeerRate": str(lowest), "differencePoints": str(rate - lowest),
                     "peerQuotes": [other["quoteId"] for other in peers if other["lines"][line] == lowest]})
     findings.sort(key=lambda item: (-Decimal(item["differencePoints"]), item["rfqId"], item["quoteId"], item["line"]))
+    rates = [{"rfqId": item["rfqId"], "quoteId": item["quoteId"], "vendorName": item["vendorName"],
+              "line": line, "taxRate": str(rate)} for item in eligible for line, rate in item["lines"].items()]
+    rates.sort(key=lambda item: (-Decimal(item["taxRate"]), item["rfqId"], item["quoteId"], item["line"]))
     return {"sourceType": "current submitted quotations", "comparedQuotes": len(eligible),
-        "findings": findings, "note": "Quoted tax rate differences are percentage points, not proof that a rate is legally incorrect. Check applicable tax treatment and tax-inclusive landed cost."}
+        "findings": findings, "rates": rates,
+        "note": "Quoted tax rate differences are percentage points, not proof that a rate is legally incorrect. Check applicable tax treatment and tax-inclusive landed cost."}
+
+
+def highest_historical_tax(actor, conn=None):
+    """Report the largest recorded tax amount and effective rate in historical quotation masters."""
+    matches = []
+    for record in _records(actor, "quotes", conn):
+        quote = record["payload"]["original"]
+        try:
+            subtotal = Decimal(str(quote["subtotal_inr"]))
+            discount = Decimal(str(quote["discount_amount_inr"]))
+            tax = Decimal(str(quote["tax_amount_inr"]))
+            total = Decimal(str(quote["grand_total_inr"]))
+            taxable = subtotal - discount
+            if taxable <= 0 or tax < 0 or abs(taxable + tax - total) > Decimal("0.01"):
+                continue
+            if record["payload"].get("linkIssues"):
+                continue
+        except (KeyError, InvalidOperation, TypeError):
+            continue
+        matches.append({"quotationId": record["source_id"], "rfqId": quote["rfq_id"],
+            "vendorId": quote["vendor_id"], "vendorName": quote["vendor_name"],
+            "taxAmountInr": str(tax), "taxableBaseInr": str(taxable),
+            "effectiveTaxRatePct": str((tax / taxable * 100).quantize(Decimal("0.01")))})
+    if not matches:
+        return {"sourceType": "historical quotations", "quotationCount": 0,
+                "highestAmount": None, "highestRate": None}
+    by_amount = max(matches, key=lambda item: (Decimal(item["taxAmountInr"]), item["quotationId"]))
+    by_rate = max(matches, key=lambda item: (Decimal(item["effectiveTaxRatePct"]), item["quotationId"]))
+    return {"sourceType": "historical quotations", "quotationCount": len(matches),
+            "highestAmount": by_amount, "highestRate": by_rate,
+            "note": "Recorded tax amounts and effective rates are from past quotations. Different RFQ scopes and taxable bases are not directly comparable."}
