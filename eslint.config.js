@@ -1,0 +1,1 @@
+export default [{ ignores: ["node_modules/**", ".next/**", "dist/**", ".parcel-cache/**", ".parcel-dev/**", ".venv/**"] }, { files: ["**/*.js", "**/*.jsx"], languageOptions: { ecmaVersion: "latest", sourceType: "module", parserOptions: { ecmaFeatures: { jsx: true } } } }];

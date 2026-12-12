@@ -1,0 +1,16 @@
+node_modules/
+.next/
+.env*
+!.env.example
+private/
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+dist/
+.parcel-cache/
+.parcel-dev/
+output/
+*.log
+*.err
+compose.yaml

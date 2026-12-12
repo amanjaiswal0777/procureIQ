@@ -1,0 +1,18 @@
+ALTER TABLE rfq ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_demo_rfq ON rfq FOR SELECT USING (org='demo' AND demo);
+ALTER TABLE rfq_version ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_demo_version ON rfq_version FOR SELECT USING (EXISTS(SELECT 1 FROM rfq r WHERE r.id=rfq_version.rfq));
+ALTER TABLE rfq_line ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_demo_line ON rfq_line FOR SELECT USING (EXISTS(SELECT 1 FROM rfq r WHERE r.id=rfq_line.rfq));
+ALTER TABLE quote ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_released_quote ON quote FOR SELECT USING (EXISTS(SELECT 1 FROM rfq r WHERE r.id=quote.rfq AND r.state IN ('closed','awarded')));
+ALTER TABLE quote_line ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_released_line ON quote_line FOR SELECT USING (EXISTS(SELECT 1 FROM quote q WHERE q.id=quote_line.quote));
+ALTER TABLE company ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_demo_company ON company FOR SELECT USING (org='demo');
+ALTER TABLE historical ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_demo_history ON historical FOR SELECT USING (org='demo');
+ALTER TABLE policy_document ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_demo_documents ON policy_document FOR SELECT USING (org='demo');
+ALTER TABLE policy_chunk ENABLE ROW LEVEL SECURITY;
+CREATE POLICY mcp_demo_chunks ON policy_chunk FOR SELECT USING (org='demo');

@@ -1,0 +1,31 @@
+import React, { useEffect, useState } from "react";
+import { createRoot } from "react-dom/client";
+import Landing from "../app/page.jsx";
+import About from "../app/about.jsx";
+import Contact from "../app/contact.jsx";
+import Signin from "../app/signin/[role]/page.jsx";
+import Workspace from "../app/workspace/layout.jsx";
+import Board from "../app/workspace/page.jsx";
+import New from "../app/workspace/new/page.jsx";
+import Rfq from "../app/workspace/rfq/[id]/page.jsx";
+import EditRfq from "../app/workspace/rfq/[id]/edit/page.jsx";
+import Vendors from "../app/workspace/vendors/page.jsx";
+import History from "../app/workspace/history/page.jsx";
+import Quotes from "../app/workspace/quotations/page.jsx";
+import Evidence from "../app/workspace/evidence/[id]/page.jsx";
+import Assistant from "../app/workspace/assistant/page.jsx";
+import "../app/style.css";
+import "../app/contact.css";
+import "../app/about.css";
+import "../app/workspace-theme.css";
+function App() {
+    const [revision, update] = useState(0);
+    useEffect(() => { const change = () => update(n => n + 1); window.addEventListener("popstate", change); window.addEventListener("routechange", change); return () => { window.removeEventListener("popstate", change); window.removeEventListener("routechange", change); }; }, []);
+    const path = window.location.pathname, parts = path.split("/").filter(Boolean);
+    const isEditRfq = parts[1] === "rfq" && parts[3] === "edit";
+    const props = { params: { role: parts[1], id: parts[2] }, searchParams: Object.fromEntries(new URLSearchParams(window.location.search)) };
+    let Page = parts[0] === "signin" ? Signin : parts[0] === "contact" ? Contact : parts[0] === "about" ? About : Landing;
+    if (parts[0] === "workspace") Page = isEditRfq ? EditRfq : ({ new: New, rfq: Rfq, vendors: Vendors, history: History, quotations: Quotes, evidence: Evidence, assistant: Assistant })[parts[1]] || Board;
+    return <React.Fragment key={revision}>{parts[0] === "workspace" ? <Workspace><Page {...props}/></Workspace> : <Page {...props}/>}</React.Fragment>;
+}
+createRoot(document.getElementById("root")).render(<App/>);

@@ -1,0 +1,48 @@
+{
+  "mcpServers": {
+    "procureiq-local": {
+      "command": "C:/absolute/path/to/procureIQ/.venv/Scripts/python.exe",
+      "args": [
+        "-m",
+        "backend.mcp_server"
+      ],
+      "env": {
+        "PROCUREIQ_DEMO": "1",
+        "PROCUREIQ_MCP_IDENTITY": "demo-reader",
+        "MCP_DATABASE_URL": "postgresql://procureiq_reader:REPLACE_ME@127.0.0.1:55432/procureiq",
+        "MCP_TIMEOUT_MS": "8000"
+      },
+      "cwd": "C:/absolute/path/to/procureIQ"
+    },
+    "procureiq-vendors-local": {
+      "command": "C:/absolute/path/to/procureIQ/.venv/Scripts/python.exe",
+      "args": ["-m", "backend.vendor_mcp_server"],
+      "env": {
+        "PROCUREIQ_DEMO": "1",
+        "PROCUREIQ_MCP_IDENTITY": "demo-reader",
+        "MCP_DATABASE_URL": "postgresql://procureiq_reader:REPLACE_ME@127.0.0.1:55432/procureiq"
+      },
+      "cwd": "C:/absolute/path/to/procureIQ"
+    },
+    "procureiq-research-local": {
+      "command": "C:/absolute/path/to/procureIQ/.venv/Scripts/python.exe",
+      "args": ["-m", "backend.research_mcp_server"],
+      "env": {
+        "PROCUREIQ_DEMO": "1",
+        "PROCUREIQ_MCP_IDENTITY": "demo-reader",
+        "MCP_DATABASE_URL": "postgresql://procureiq_reader:REPLACE_ME@127.0.0.1:55432/procureiq"
+      },
+      "cwd": "C:/absolute/path/to/procureIQ"
+    },
+    "procureiq-finance-local": {
+      "command": "C:/absolute/path/to/procureIQ/.venv/Scripts/python.exe",
+      "args": ["-m", "backend.finance_mcp_server"],
+      "env": {
+        "PROCUREIQ_DEMO": "1",
+        "PROCUREIQ_MCP_IDENTITY": "demo-reader",
+        "MCP_DATABASE_URL": "postgresql://procureiq_reader:REPLACE_ME@127.0.0.1:55432/procureiq"
+      },
+      "cwd": "C:/absolute/path/to/procureIQ"
+    }
+  }
+}

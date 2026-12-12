@@ -1,0 +1,45 @@
+{
+  "name": "procureiq",
+  "version": "0.1.0",
+  "private": true,
+  "targets": { "default": { "context": "browser", "includeNodeModules": true } },
+  "scripts": {
+    "dev": "parcel src/index.html --host 127.0.0.1 --port 3000 --dist-dir .parcel-dev",
+    "build": "parcel build src/index.html --no-scope-hoist",
+    "start": "node scripts/python.js -m uvicorn backend.main:app --host 127.0.0.1 --port 8000",
+    "lint": "eslint .",
+    "db:migrate": "node scripts/python.js -m backend.manage migrate",
+    "seed": "node scripts/python.js -m backend.manage seed",
+    "data": "node scripts/python.js -m backend.import_data",
+    "worker": "node scripts/python.js -m backend.worker",
+    "mcp": "node scripts/python.js -m backend.mcp_server",
+    "vendor:mcp": "node scripts/python.js -m backend.vendor_mcp_server",
+    "research:mcp": "node scripts/python.js -m backend.research_mcp_server",
+    "finance:mcp": "node scripts/python.js -m backend.finance_mcp_server",
+    "vendor:mcp:smoke": "node scripts/python.js -m backend.vendor_mcp_smoke",
+    "research:mcp:smoke": "node scripts/python.js -m backend.research_mcp_smoke",
+    "finance:mcp:smoke": "node scripts/python.js -m backend.finance_mcp_smoke",
+    "mcp:smoke": "node scripts/python.js -m backend.manage smoke",
+    "rag:eval": "node scripts/python.js -m backend.manage eval",
+    "test": "node scripts/python.js -m unittest discover -s backend/tests -v",
+    "backend": "node scripts/python.js -m uvicorn backend.main:app --host 127.0.0.1 --port 8000",
+    "backend:dev": "node scripts/python.js -m uvicorn backend.main:app --host 127.0.0.1 --port 8000 --reload",
+    "verify": "node scripts/python.js -m backend.manage verify"
+  },
+  "dependencies": {
+    "dotenv": "18.0.10",
+    "lucide-react": "1.89.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "eslint": "9.39.5",
+    "parcel": "^2.16.0",
+    "playwright": "^1.65.2"
+  },
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  }
+}

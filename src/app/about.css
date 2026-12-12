@@ -1,0 +1,16 @@
+.about-page .contact-heading{max-width:850px}
+.about-story{display:grid;grid-template-columns:120px minmax(0,1fr);gap:28px;align-items:start;background:#fff;border:1px solid #e7edf7;border-radius:22px;padding:38px;box-shadow:0 15px 40px #0d2d6e0d}
+.about-story-mark{height:96px;width:96px;border-radius:22px;display:grid;place-items:center;background:#eaf1ff;color:#1751c6}
+.about-story span,.about-section-title span{color:#1554cf;font-size:12px;font-weight:750;letter-spacing:.15em}
+.about-story h2{font-size:32px;letter-spacing:-.04em;margin:8px 0 12px}
+.about-story p{max-width:760px;font-size:18px;line-height:1.65;color:#35435e;margin:0 0 14px}
+.about-story small{font-size:13px;color:#697790}
+.about-section-title{margin:42px 0 22px}
+.about-section-title h2{font-size:29px;letter-spacing:-.035em;margin:7px 0 0}
+.about-highlights{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.about-highlights article{background:#fff;border:1px solid #e7edf7;border-radius:18px;padding:28px;min-width:0}
+.about-highlight-icon{height:52px;width:52px;border-radius:14px;display:grid;place-items:center;background:#eaf1ff;color:#1751c6;margin-bottom:25px}
+.about-highlights h3{font-size:19px;letter-spacing:-.025em;margin:0 0 9px}
+.about-highlights p{font-size:15px;color:#52617a;line-height:1.55;margin:0}
+@media(max-width:800px){.procurement-landing .enterprise-nav nav a[href="/about"]{display:inline}.about-highlights{grid-template-columns:1fr}.about-highlights article{padding:23px}}
+@media(max-width:600px){.about-story{grid-template-columns:1fr;padding:26px;gap:14px}.about-story-mark{width:68px;height:68px;border-radius:16px}.about-story-mark svg{width:31px}.about-story h2{font-size:27px}.about-story p{font-size:16px}.about-section-title h2{font-size:25px}}
