@@ -14,7 +14,7 @@ Keep the existing Render Postgres database and back it up before changing servic
 | Start Command | `sh scripts/render-start.sh` |
 | Health Check Path | `/health` |
 
-The build script installs `backend/requirements.lock.txt`, runs `npm ci`, and builds `dist`. The start script applies pending SQL migrations and starts FastAPI on `0.0.0.0:$PORT`. Do not use the local `npm start` command on Render because it binds to `127.0.0.1:8000`.
+The build script installs `backend/requirements.lock.txt`, runs `npm ci`, and builds `dist`. The start script applies pending SQL migrations, seeds demo accounts when the demo passwords are configured, and starts FastAPI on `0.0.0.0:$PORT`. Seeding preserves existing account passwords. Do not use the local `npm start` command on Render because it binds to `127.0.0.1:8000`.
 
 ## Web environment variables
 
@@ -27,6 +27,8 @@ Set these in the Render web service Environment page; do not upload `.env`:
 | `BETTER_AUTH_SECRET` | Keep the existing secret, at least 32 characters. |
 | `PROCUREIQ_SECURE_COOKIES` | `1` for HTTPS. |
 | `PROCUREIQ_DEMO` | `1` for the current synthetic demo data and MCP assistant. |
+| `PROCUREIQ_DEMO_PROCUREMENT_PASSWORD` | A private password of at least 12 characters for `buyer@procureiq.test` and `approver@procureiq.test` on a new database. |
+| `PROCUREIQ_DEMO_PASSWORD` | A different private password of at least 12 characters for the seeded vendor accounts. |
 | `PROCUREIQ_MODEL_MODE` | `openai` if AI features should work. |
 | `PROCUREIQ_MODEL` | The model name used by the existing deployment. |
 | `OPENAI_API_KEY` | The existing API key if AI features should work. |
@@ -49,9 +51,9 @@ Set the same `DATABASE_URL`, `MCP_DATABASE_URL`, `PROCUREIQ_DEMO`, `PROCUREIQ_MO
 
 ## Repository and data
 
-- Push this repository to the Git branch connected to Render before deploying. This local checkout currently has no Git remote or committed files, so it cannot trigger a Render redeploy yet.
+- Push this repository to the Git branch connected to Render before deploying.
 - `dist` is intentionally ignored by Git and is built by Render. `.env`, local logs, and output files are ignored and should not be uploaded.
-- Keep the existing Postgres database URL if its data must remain. A new empty Render Postgres database would need migrations, demo account seeding, policy ingestion, and historical data import. The original source documents are not included in this repository.
+- Keep the existing Postgres database URL if its data must remain. A new empty Render Postgres database gets migrations and demo accounts at startup when the password variables above are configured. Policy ingestion and historical data import still require the original source documents, which are not included in this repository.
 - Render Postgres supplies the database; no container tooling is needed for deployment.
 
 After deployment, check `/health` for `database: ok` and `index: lexical ready`, then verify sign-in, the assistant, and a new RFQ analysis. A new run should leave `Queued` and show both the current quotation verdict and historical vendor suggestion.
