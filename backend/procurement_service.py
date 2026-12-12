@@ -21,7 +21,7 @@ def rfq_details(actor, rfq_id, conn):
     row = _find(actor, "rfqs", rfq_id, conn)
     return {"found": bool(row), "rfqId": rfq_id, "source": row["source"] if row else None,
             "rfq": _original(row) if row else None,
-            "note": "Synthetic historical multi-lot RFQ; do not assume one RFQ has only one awarded PO."}
+            "note": "Historical multi-lot RFQ; do not assume one RFQ has only one awarded PO."}
 
 
 def quotations(actor, rfq_id, conn):
@@ -93,7 +93,7 @@ def validate_quotation(actor, quotation_id, conn):
             "vendorId": quote.get("vendor_id"), "vendorStatus": status, "statusAtSourcing": at_sourcing,
             "checks": checks, "issues": list(dict.fromkeys(issues)), "requiresEligibilityReview": restricted,
             "sourceIds": [quotation_id, *(line["sourceId"] for line in detail["lineItems"])],
-            "note": "Synthetic reference validation. Active status and clean arithmetic do not prove technical compliance or authorize an award."}
+            "note": "Historical reference validation. Active status and clean arithmetic do not prove technical compliance or authorize an award."}
 
 
 def purchase_order(actor, po_id, conn):
@@ -184,4 +184,4 @@ def evaluate_historical_rfq(actor, rfq_id, conn):
             "comparableBaskets": comparisons, "weights": {key: str(value) for key, value in WEIGHTS.items()},
             "weightsSource": rfq_id + ": evaluation_weights_reference" if weights_supported else None,
             "rankingStatus": "illustrative_only_no_award_recommendation",
-            "note": "Scores apply only to exact, unambiguous line-item baskets with at least two eligible validated offers. Synthetic 35/25/25/15 weights are illustrative; technical and approval evidence still needs human review. Other totals are not comparable across different lots."}
+            "note": "Scores apply only to exact, unambiguous line-item baskets with at least two eligible validated offers. The 35/25/25/15 weights are illustrative; technical and approval evidence still needs human review. Other totals are not comparable across different lots."}

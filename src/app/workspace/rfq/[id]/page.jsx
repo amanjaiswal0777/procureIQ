@@ -193,7 +193,7 @@ async function loadProcurement({ a, r, required, tab }) {
               {j.result.historicalVerdict?.outcome === "suggest" ? <>
                 <p><strong>{j.result.historicalVerdict.vendor.name}</strong> is suggested for buyer investigation.</p>
                 <p>{j.result.historicalVerdict.reason}</p>
-                <p><small>Historical source records: {j.result.historicalVerdict.evidenceIds.join(", ")}. Synthetic past data; confirm current scope, eligibility, pricing, and availability before inviting or selecting this vendor.</small></p>
+                <p><small>Historical source records: {j.result.historicalVerdict.evidenceIds.join(", ")}. Confirm current scope, eligibility, pricing, and availability before inviting or selecting this vendor.</small></p>
                 <small>LLM: {j.result.historicalVerdict.model}</small>
               </> : j.result.historicalVerdict ? <p>{j.result.historicalVerdict.reason}</p> : <p>{j.result.historicalVerdictError === "connection" ? "The model service could not be reached for the historical suggestion. Rerun analysis after the connection is restored." : "No historical LLM suggestion is available for this run. Run a new analysis to generate one."}</p>}
             </div>

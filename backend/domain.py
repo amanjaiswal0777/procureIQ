@@ -324,7 +324,7 @@ def register_vendor(value):
     if not re.fullmatch(r"[^\s@]+@[^\s@]+\.[^\s@]+", email):
         raise ValueError("Enter a valid business email.")
     if os.getenv("PROCUREIQ_DEMO") != "1" or email.endswith("@procureiq.test"):
-        raise ValueError("Use a separate synthetic business email to register in the local demo.")
+        raise ValueError("Use a separate demo business email to register in the local demo.")
     with connection() as c:
         user = create_user(value["name"], email, value["password"], c)
         company = str(uuid4())

@@ -82,7 +82,7 @@ def create_server(actor):
 
     @server.tool(annotations=annotations)
     def get_historical_rfq(rfq_id: ID) -> dict:
-        """Read a synthetic historical RFQ and its original sourcing requirements and multi-lot context."""
+        """Read a historical RFQ and its original sourcing requirements and multi-lot context."""
         with connection(True) as conn:
             return procurement_service.rfq_details(actor, rfq_id, conn)
 

@@ -57,7 +57,7 @@ def get_performance(actor, vendor_id, conn=None):
     return {"found": vendor is not None, "vendor_id": vendor_id,
             "on_time_delivery_pct": vendor["on_time_delivery_pct"] if vendor else None,
             "quality_score_pct": vendor["quality_score_pct"] if vendor else None,
-            "source": "synthetic vendor master aggregates" if vendor else None,
+            "source": "historical vendor master aggregates" if vendor else None,
             "event_history_available": False}
 
 
@@ -65,7 +65,7 @@ def get_risk(actor, vendor_id, conn=None):
     vendor = get_vendor(actor, vendor_id, conn)
     return {"found": vendor is not None, "vendor_id": vendor_id,
             "risk_level": vendor["risk_level"] if vendor else None,
-            "source": "synthetic vendor master" if vendor else None}
+            "source": "historical vendor master" if vendor else None}
 
 
 def compare_performance(actor, vendor_ids, conn=None):

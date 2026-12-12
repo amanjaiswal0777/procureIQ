@@ -29,7 +29,7 @@ RELATIONSHIPS = (
 def _allowed(actor):
     authorize(actor, "buyer", "approver")
     if actor.get("org") != "demo" or not actor.get("demo"):
-        raise PermissionError("Research tools require the synthetic demo organization.")
+        raise PermissionError("Research tools require the demo organization.")
 
 
 def _records(actor, dataset, conn):
@@ -97,7 +97,7 @@ def describe_sources(actor, conn):
                          "exampleSourceId": records[0]["source_id"] if records else None}
                         for dataset in DATASETS for records in [_records(actor, dataset, conn)]],
             "relationships": RELATIONSHIPS,
-            "note": "Imported exports are synthetic historical evidence. A quotation's warranty belongs to that quotation, not to the vendor master."}
+            "note": "Imported exports are historical evidence. A quotation's warranty belongs to that quotation, not to the vendor master."}
 
 
 def vendors_by_purchased_item(actor, term, conn):
@@ -119,7 +119,7 @@ def vendors_by_purchased_item(actor, term, conn):
         entry = matches.setdefault(vendor_id, {"vendorId": vendor_id, "vendorName": _original(vendor).get("vendor_name"),
             "vendorMasterStatus": _original(vendor).get("status"), "evidence": []})
         entry["evidence"].append({"invoiceId": invoice["source_id"], "itemDescription": description})
-    return {"sourceType": "synthetic historical invoices", "term": term, "vendorMatches": list(matches.values()),
+    return {"sourceType": "historical invoices", "term": term, "vendorMatches": list(matches.values()),
             "note": "Invoice items show past purchases, not a current product catalog or vendor eligibility."}
 
 
@@ -217,7 +217,7 @@ def search_quotations(actor, warranty_more_than, warranty_less_than, vendor_id, 
             "quotationIds": [], "warrantyMonths": []})
         item["quotationIds"].append(quote["quotationId"])
         item["warrantyMonths"].append(quote["warrantyMonths"])
-    return {"sourceType": "synthetic historical quotations", "totalMatches": len(matched),
+    return {"sourceType": "historical quotations", "totalMatches": len(matched),
             "vendorMatches": list(vendors.values()), "quotations": page,
             "nextCursor": page[-1]["quotationId"] if page and any(q["quotationId"] > page[-1]["quotationId"] for q in matched) else None,
             "note": "Warranty is quotation-specific. Historical terms do not establish a current vendor offer."}
@@ -291,7 +291,7 @@ def record_context(actor, dataset, source_id, conn):
                 "truncated": len(found) > 10}
     return {"found": True, "dataset": dataset, "sourceId": source_id, "source": target["source"],
             "original": original, "linkIssues": target["payload"].get("linkIssues", []), "related": related,
-            "note": "Synthetic historical records; links follow canonical IDs and preserve any import link issues."}
+            "note": "Historical records; links follow canonical IDs and preserve any import link issues."}
 
 
 def search_submitted_quotes(actor, warranty_more_than, warranty_less_than, rfq_id, vendor_name, limit, conn):

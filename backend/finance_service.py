@@ -21,7 +21,7 @@ def invoice_details(actor, invoice_id, conn):
         return {"found": False, "invoiceId": invoice_id}
     return {"found": True, "invoiceId": invoice_id, "source": invoice["source"],
             "invoice": _original(invoice), "linkIssues": invoice["payload"].get("linkIssues", []),
-            "note": "Historical synthetic invoice. Test-scenario and expected-result labels are excluded."}
+            "note": "Historical invoice. Test-scenario and expected-result labels are excluded."}
 
 
 def invoices(actor, vendor_id, po_id, payment_status, limit, conn):

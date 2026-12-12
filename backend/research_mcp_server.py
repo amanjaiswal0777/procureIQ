@@ -43,7 +43,7 @@ def create_research_server(actor):
         cursor: SourceId | None = None,
         limit: Annotated[int, Field(ge=1, le=50)] = 50,
     ) -> dict:
-        """Search synthetic historical quotations. Warranty bounds are strict: more_than=12 excludes 12; less_than=11 excludes 11. For exhaustive vendor lists use all vendorMatches entries."""
+        """Search historical quotations. Warranty bounds are strict: more_than=12 excludes 12; less_than=11 excludes 11. For exhaustive vendor lists use all vendorMatches entries."""
         with connection(True) as conn:
             return research.search_quotations(actor, warranty_more_than, warranty_less_than, vendor_id, rfq_id, category, status,
                                               min_total_inr, max_total_inr, cursor, limit, conn)

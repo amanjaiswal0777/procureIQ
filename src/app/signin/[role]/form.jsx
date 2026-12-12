@@ -42,7 +42,7 @@ export function AuthForm({ register, role }) {
     <label>Registered address<input name="registered" required maxLength={200}/></label>
     <label>Operating address<input name="operating" required maxLength={200}/></label>
     <label>Supplier category<input name="category" required maxLength={100}/></label>
-    <label>Onboarding evidence references<textarea name="evidence" required maxLength={2000} placeholder="Registration and tax references, authorized signatory, certifications, declarations and capability. Use synthetic references in the demo."/></label>
+    <label>Onboarding evidence references<textarea name="evidence" required maxLength={2000} placeholder="Registration and tax references, authorized signatory, certifications, declarations and capability. Use demo references."/></label>
   </>}
   <label>Business email<input name="email" type="email" required autoComplete="username"/></label>
   <label>Password<input name="password" type="password" required minLength={register ? 12 : undefined} maxLength={128} autoComplete={register ? "new-password" : "current-password"}/></label>

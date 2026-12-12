@@ -13,7 +13,7 @@ async function loadVendors({ searchParams }) {
     ]);
     return <><Title title="Vendors" copy="Review registered companies and the historical vendor master."/><ErrorNotice error={(await searchParams).error}/>
     <section className="panel"><div className="panel-head"><h2>Historical vendor master ({historicalVendors.length})</h2></div>
-      <p className="notice inset">These are synthetic historical vendor records. Their status and performance are historical; they are not registered portal accounts.</p>
+      <p className="notice inset">These are historical vendor records. Their status and performance are historical; they are not registered portal accounts.</p>
       {historicalVendors.length ? <div className="table-wrap"><table><thead><tr><th>Vendor</th><th>Category</th><th>Status</th><th>On-time delivery</th><th>Quality</th><th>Risk</th><th>City</th><th>Years in business</th></tr></thead><tbody>
         {historicalVendors.map(v => <tr key={v.vendor_id}><td><b>{v.vendor_name}</b><small>{v.vendor_id}</small></td><td>{v.category}</td><td><Badge>{v.status}</Badge></td><td>{v.on_time_delivery_pct}%</td><td>{v.quality_score_pct}%</td><td>{v.risk_level}</td><td>{v.city}</td><td>{v.years_in_business}</td></tr>)}
       </tbody></table></div> : <p className="empty">No historical vendors have been imported.</p>}

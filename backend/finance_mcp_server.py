@@ -27,7 +27,7 @@ def create_finance_server(actor):
     def get_invoices(vendor_id: ID | None = None, po_id: ID | None = None,
                      payment_status: Annotated[str, Field(max_length=40)] | None = None,
                      limit: Annotated[int, Field(ge=1, le=50)] = 20) -> dict:
-        """Find synthetic historical invoices by vendor, PO or recorded payment status; do not infer verified settlement."""
+        """Find historical invoices by vendor, PO or recorded payment status; do not infer verified settlement."""
         with connection(True) as conn:
             return finance_service.invoices(actor, vendor_id, po_id, payment_status, limit, conn)
 
@@ -49,7 +49,7 @@ def create_finance_server(actor):
         with connection(True) as conn:
             found = [item for item in matching(actor, conn) if item["issues"]]
             return {"totalExceptions": len(found), "exceptions": found[:limit], "truncated": len(found) > limit,
-                    "note": "Synthetic history only. Test-harness expected outcomes are not exposed."}
+                    "note": "Historical records only. Test-harness expected outcomes are not exposed."}
 
     @server.tool(annotations=read_only)
     def get_payment_status(invoice_id: ID) -> dict:

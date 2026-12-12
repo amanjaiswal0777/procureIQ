@@ -64,7 +64,7 @@ def analysis_context(a, r, required):
             key = {"line": "lines", "quote": "quotes", "rfq": "rfqs", "vendor": "vendors", "order": "orders", "grns": "receipts", "invoices": "invoices"}.get(name, name)
             linked[key].update(source if isinstance(source, list) else [source] if source else [])
     return dict(coverage={name: counts.get(name, 0) for name in datasets}, linked={name: len(ids) for name, ids in linked.items()}, matches=selected,
-                note="Synthetic historical records are context only. Compare scope, quantity, date, and eligibility before using prior prices.")
+                note="Historical records are context only. Compare scope, quantity, date, and eligibility before using prior prices.")
 
 
 def historical(a, datasets, conn=None):
