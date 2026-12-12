@@ -5,7 +5,7 @@ from fastmcp import FastMCP
 from langchain_core.language_models.fake_chat_models import FakeMessagesListChatModel
 from langchain_core.messages import AIMessage
 
-from backend.agent import HistoricalVerdict, Verdict, chat, recommend_vendor, recommend_historical_vendor
+from backend.agent import HistoricalVerdict, Verdict, _warranty_filter, chat, recommend_vendor, recommend_historical_vendor
 
 
 class ToolModel(FakeMessagesListChatModel):
@@ -14,6 +14,15 @@ class ToolModel(FakeMessagesListChatModel):
 
 
 class AgentTests(unittest.IsolatedAsyncioTestCase):
+    async def test_plain_twelve_month_warranty_question_uses_quotation_search(self):
+        message = "list the user which is providing 12 month warranty"
+        self.assertEqual(_warranty_filter(message),
+            ({"warranty_less_than": 13, "warranty_more_than": 11}, "exactly 12 months"))
+        with patch("backend.agent.warranty_answer", return_value={"answer": "Quotation result", "citations": [], "mode": "MCP verified quotation search"}) as lookup:
+            result = await chat({"role": "buyer"}, message)
+        self.assertEqual(result["mode"], "MCP verified quotation search")
+        lookup.assert_awaited_once()
+
     async def test_historical_suggestion_uses_matching_vendor_and_source(self):
         class FakeHistoricalModel:
             def with_structured_output(self, schema):

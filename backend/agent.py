@@ -159,7 +159,7 @@ async def mcp_search(actor, query):
 
 def _warranty_filter(message):
     lowered = message.casefold()
-    if "warrant" not in lowered or not re.search(r"\b(vendors?|suppliers?|quotations?|quotes?)\b", lowered):
+    if "warrant" not in lowered or not re.search(r"\b(vendors?|suppliers?|quotations?|quotes?|users?|companies|company|businesses)\b", lowered):
         return None
     if not re.search(r"\b(list|which|who|show|find|give|what)\b", lowered) or re.search(r"\b(compare|average|cheapest|lowest|highest|best|policy)\b", lowered):
         return None
@@ -171,6 +171,7 @@ def _warranty_filter(message):
         ("eq", r"\b(?:exactly|equal\s+to)\s+(\d{1,3})\b"),
         ("le", r"\b(\d{1,3})\s+months?\s+or\s+less\b"),
         ("ge", r"\b(\d{1,3})\s+months?\s+or\s+more\b"),
+        ("eq", r"\b(\d{1,3})\s*months?\b"),
     )
     for operation, pattern in patterns:
         match = re.search(pattern, lowered)
@@ -220,6 +221,8 @@ async def warranty_answer(actor, message, bounds, label):
     if label.startswith("less than") and not (current and current["totalMatches"]) and not (historical and historical["totalMatches"]):
         months = bounds["warranty_less_than"]
         parts.append(f"Less than {months} excludes exactly {months} months. To include it, ask for at most {months} months or {months} months or less.")
+    if not (current and current["totalMatches"]) and not (historical and historical["totalMatches"]):
+        parts.append("No stored quotation matches this warranty filter. If you expected records from another database, import them or submit new quotations here.")
     return dict(answer="\n\n".join(parts), citations=[], mode="MCP verified quotation search")
 
 
